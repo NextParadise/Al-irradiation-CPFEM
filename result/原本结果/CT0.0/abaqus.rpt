@@ -1,0 +1,31 @@
+********************************************************************************
+Probe Values Report, written on Thu Mar 26 21:46:19 2026
+
+Source
+-------
+
+   ODB: C:/BaiduSyncdisk/Al-alloy-irradiation/Total_Software/result/CT0.0/Job-2.odb
+   Step: Step-1
+   Frame: Increment     35: Step Time =    1.000
+   Variable: S, Mises (Not averaged)
+
+Loc 1 : Integration point values
+
+Probe values reported at integration points
+
+  Part Instance  Element ID        Type  Attached nodes
+--------------------------------------------------------------------------------
+  CT-SPECIMEN-1       30617        C3D8        1051        1052       12794       12793        9143        9142       41283       41282
+  CT-SPECIMEN-1       30617        C3D8        1051        1052       12794       12793        9143        9142       41283       41282
+  CT-SPECIMEN-1       30616        C3D8        1050        1051       12793       12792        9144        9143       41282       41281
+  CT-SPECIMEN-1       30617        C3D8        1051        1052       12794       12793        9143        9142       41283       41282
+
+
+  Part Instance  Element ID        Type   Int. Pt.   S, Mises
+--------------------------------------------------------------------------------
+  CT-SPECIMEN-1       30617        C3D8          1    NoValue
+  CT-SPECIMEN-1       30617        C3D8          1    NoValue
+  CT-SPECIMEN-1       30616        C3D8          1    NoValue
+  CT-SPECIMEN-1       30617        C3D8          1    NoValue
+
+

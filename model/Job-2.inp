@@ -119538,7 +119538,7 @@ _S_SURF-2_S5_3, S5
 ** 
 *Step, name=Step-1, nlgeom=YES, inc=1000000
 *Static
-0.05, 1.0, 1e-6, 0.05
+0.01, 1.0, 1e-6, 0.05
 ** 
 ** BOUNDARY CONDITIONS
 ** 

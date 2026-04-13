@@ -57,7 +57,16 @@ else:
 ##################### Input #######################
 path = os.getcwd()
 input_path = os.path.join(path,"model")
-umat_path = os.path.join(path,"umat")
+
+if model_type == "CT":
+    input_file = os.path.join(input_path,'Job-2.inp')
+    umat_path = os.path.join(path,"umat-CT")
+elif model_type == "POLY":
+    input_file = os.path.join(input_path,"Job-1.inp")
+    umat_path = os.path.join(path,"umat-POLY")
+else:
+    log(">> [Error] Unknown model type: " + str(model_type))
+    sys.exit(1)
 postprocess = os.path.join(path,"postprocess")
 result = os.path.join(path,"result")
 umat_file = os.path.join(umat_path,"AL_IRRA_PORO.for")
@@ -65,13 +74,7 @@ material_coh = 'CRACK'
 material_base = 'AL'
 my_model = 'MYMODEL'
 #------------------------------------#
-if model_type == "CT":
-    input_file = os.path.join(input_path,'Job-2.inp')
-elif model_type == "POLY":
-    input_file = os.path.join(input_path,"Job-1.inp")
-else:
-    log(">> [Error] Unknown model type: " + str(model_type))
-    sys.exit(1)
+
 job_name = os.path.splitext(os.path.basename(input_file))[0]
 log_file = os.path.join(path,'job.log')
 odb_file =os.path.join(path, job_name +'.odb')
@@ -105,8 +108,8 @@ def run_abaqus_job():
         name = job_name,
         model = my_model,
         userSubroutine = umat_file,
-        numCpus = 12,
-        numDomains = 24)
+        numCpus = 24,
+        numDomains = 48)
     my_job.submit()
     my_job.waitForCompletion()
 ####################################################
@@ -155,6 +158,7 @@ def update_fortran_param(file_path, param_name, new_value):
 # ==========================================
 # 格式: Key = N值 : Value = (PROP, INCLUSF, TMAX)
 # 基于你提供的截图数据
+# 回头加上如何得到三个值，和三个值的计算方法
 material_db = {
     0.0:  (0.0,      0.009,       500.0),
     1.1:  (1.45e13,  0.012507187, 400.0),
@@ -162,7 +166,8 @@ material_db = {
     3.14: (3.2e13,   1.780743778, 300.0),
     7.0:  (4.0e13,   38.49424085, 241.0),
     8.5:  (4.6e13,   84.87651226, 234.0),
-    11.7: (4.8e13,   101.2153987, 230.0)
+    11.7: (4.8e13,   101.2153987, 230.0),
+    4.5:  (1.3e13,   0.0053,      291.2)
 }
 
 ######################## Main ###################### 
@@ -191,7 +196,7 @@ Elastic = [70000.0, 70000.0, 70000.0]
 pre = val_prop
 for j in range(3):
     Damage_Traction[j] = val_tmax
-fortran_file_path = os.path.join("umat", "POROPROPS.for")
+fortran_file_path = os.path.join(umat_path, "POROPROPS.for")
 
 log("--------------------------------")
 log(f">> [Logic] Modifying Fortran source: {fortran_file_path}")

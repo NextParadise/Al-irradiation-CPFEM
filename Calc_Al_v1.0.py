@@ -34,7 +34,7 @@ class AbaqusLauncherApp:
         self.combo_type.grid(row=0, column=1, sticky="ew", padx=10, pady=5)
 
         # 2. 输入辐照强度
-        ttk.Label(self.frame_top, text="热中子辐照强度 (x10^26 n/m^2):").grid(row=1, column=0, sticky="w", pady=5)
+        ttk.Label(self.frame_top, text="热中子辐照剂量(x10^26 n/m^2):").grid(row=1, column=0, sticky="w", pady=5)
         self.dose_var = tk.StringVar()
         self.entry_dose = ttk.Entry(self.frame_top, textvariable=self.dose_var)
         self.entry_dose.grid(row=1, column=1, sticky="ew", padx=10, pady=5)
