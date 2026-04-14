@@ -18,7 +18,11 @@
       "Bash(python -c \"\nimport os\nsrc = r''D:\\\\BaiduSyncdisk\\\\Al-alloy-irradiation\\\\Total_Software\\\\umat-POLY\\\\POROSITY.for''\ndst = r''D:\\\\BaiduSyncdisk\\\\Al-alloy-irradiation\\\\Total_Software\\\\umat\\\\POROSITY.for''\nprint\\(''Source size:'', os.path.getsize\\(src\\)\\)\nprint\\(''Dest   size:'', os.path.getsize\\(dst\\)\\)\nprint\\(''Match:'', os.path.getsize\\(src\\) == os.path.getsize\\(dst\\)\\)\n\")",
       "Bash(test -f \"/mnt/d/BaiduSyncdisk/Al-alloy-irradiation/Total_Software/CHANGES.md\")",
       "Bash(git add README.md CHANGES.md .claude/settings.local.json Calc_Al_v1.0.py calc_abaqus.py model/Job-1.inp model/Job-2.inp postprocess/J_integral_post.py umat/)",
-      "Bash(git add -u)"
+      "Bash(git add -u)",
+      "Bash(git stash drop)",
+      "Bash(git rebase origin/main)",
+      "Bash(git add .claude/settings.local.json)",
+      "Bash(git commit -m \"chore: update claude settings\")"
     ]
   }
 }
