@@ -330,13 +330,28 @@ C            PROPS(155) -- absolute error of shear strains in slip
 C                          systems GAMERR
 C
 C      
-C  LINE21 PROPS(161)- PROPS(168)-- parameters of dislocation and defect densities
-C            PROPS(161) -- DISMOBDIST, density of mobile dislocations, of each slip system
-C            PROPS(162) -- DISIMMDIST, density of immobile dislocations, of each slip system
-C            PROPS(163) -- DISGBDDIST, density of GB dislocations, useless
-C            PROPS(164) -- DEF111DIST, density of 111 dislocation loops, of each slip system
-C            PROPS(165) -- DEF100DIST, density of 100 dislocation loops or voids in this case, of each slip system
-C            PROPS(166) -- DEFPREDIST, density of precipitations, of each slip system
+C  LINE21 PROPS(161)- PROPS(168)-- dislocation/defect densities + material fitting
+C            PROPS(161) -- DISMOBDIST, density of mobile dislocations
+C            PROPS(162) -- DISIMMDIST, density of immobile dislocations
+C            PROPS(163) -- reserved (passed to DISREAD as PROP(3), must be 0)
+C            PROPS(164) -- reserved (passed to DISREAD as PROP(4), must be 0)
+C            PROPS(165) -- reserved (passed to DISREAD as PROP(5), must be 0)
+C            PROPS(166) -- DEFPREDIST, density of precipitations
+C            PROPS(167) -- SIGMA0, Peierls stress (MPa)
+C            PROPS(168) -- PMUL, dislocation multiplication coefficient
+C  LINE22 PROPS(169)- PROPS(179)-- consolidated material parameters
+C            PROPS(169) -- PDYN, dynamic recovery coefficient
+C            PROPS(170) -- HRHO, forest hardening coefficient
+C            PROPS(171) -- POROSITY flag (0=CT, 1=POLY)
+C            PROPS(172) -- HPRE, precipitate hardening coefficient
+C            PROPS(173) -- SPRE, precipitate diameter (mm)
+C            PROPS(174) -- INCLUSF, inclusion volume fraction (porosity nucleation)
+C            PROPS(175) -- EVALEPN, mean nucleation strain
+C            PROPS(176) -- SEVLEPN, nucleation strain std dev
+C  LINE23 PROPS(177)- PROPS(179)
+C            PROPS(177) -- POROS0, initial porosity
+C            PROPS(178) -- PORO_A, softening function steepness
+C            PROPS(179) -- PORO_B, Cocks-Ashby growth coefficient
 C--------------------------------------------------------------------------------------------------
 C***************************************************************************************************
 C--------------------------------------------------------------------------------------------------
@@ -348,19 +363,16 @@ C--- ELENUM and ND need to be set manually
         REAL*8 ANS1, ANS2, ANS3 
         REAL*8 dHkp, Boltz, pEXP, qEXP, Voh, eeV
         REAL*8 SIGMA0, HPCOEF, GSIZE, BURGER, GMOD
-        REAL*8 HRHO, H111, H100, HPRE, PMUL, RCAP, PDYN, PMULF
-        REAL*8 PC, BRHO, B111, B100, BPRE, SPM
-        REAL*8 R111, R100, RPRE, S111, S100, SPRE
+        REAL*8 HRHO, HPRE, PMUL, RCAP, PDYN, PMULF
+        REAL*8 PC, BRHO, BPRE, SPM
+        REAL*8 RPRE, SPRE
         REAL*8 DIAA, DISS, DIGG, DIOO, DICL, DICP
         integer,parameter:: ND_g = 12
-        DIMENSION R111(24), R100(24), RPRE(24), S111(24), S100(24),
-     2            SPRE(24)
+        DIMENSION RPRE(24), SPRE(24)
         REAL*8 HBCKUP, HGGBKUP, HARDM
-        DIMENSION HBCKUP(63409,24,24), HGGBKUP(63409,24,24), 
+        DIMENSION HBCKUP(63409,24,24), HGGBKUP(63409,24,24),
      2            HARDM(ND_g,ND_g)
 
-        real(8):: S111_0,S100_0,DF111_0,DF100_0, DF100_0_all
-        real(8):: coeff
         Real(8):: PORO_A, PORO_B, PORO_N
       End Module PARBANK
       
@@ -407,7 +419,6 @@ C-- POROSITY = name of the material, used in abaqus (2025/05/13 lbt: introduce t
       INTEGER DUPDT
       PARAMETER (DUPDT=1)
       INTEGER POROSITY
-      PARAMETER (POROSITY=1) !(2025/05/13 lbt: introduce the porosity)
 
       CHARACTER(len=80) :: CMNAME
       
@@ -491,10 +502,10 @@ c---- END
       REAL*8 RDX, RDY, RDZ, RD, TDX, TDY, TDZ, TD
       COMMON/CRYSPAR/ RDX, RDY, RDZ, RD, TDX, TDY, TDZ, TD 
       
-      INTEGER::GELES(ELENUM)
-      Real(kind=8)::FGRAIN(3,GRNUM)
+      REAL*8 FGRAIN
+      COMMON/GRAINDATA/FGRAIN(3,100000)
 c      INCLUDE 'GEULER.for'
-      INCLUDE 'Directions.for'!(2025/05/11 lbt:Direction.for)
+c      INCLUDE 'Directions.for'  ! replaced by COMMON/GRAINDATA via uexternaldb
 c      INCLUDE 'ELEGRN.for'
 
 C---PARAMETERS INPUT END, MODIFY HERE
@@ -521,14 +532,9 @@ C---Dislocation based parameters
       HPCOEF=1.0D0 !useless
       GSIZE=30.0D0 !useless
       BURGER=0.28633D-6 ! (jlf)(2025/05/11 lbt 5052Al)
-      H111=0.0D0
-      H100=0.0D0
-      HPRE=4.3D-4 !(lbt: 2025/10/17 to 1.0D0)
       RCAP=0.0D0 !do not modify
       PC=0.5D0 !useless
       BRHO=1.0D0 !do not modify
-      B111=1.0D0 !do not modify
-      B100=1.0D0 !do not modify
       BPRE=1.0D0 !do not modify
 c      PMUL=0.58D0 !do not modify
       PMULF=1.0D0 !do not modify
@@ -536,28 +542,34 @@ c      PMUL=0.58D0 !do not modify
       SPM=1.5D0
 c      PDYN=146.0D0
 c      HRHO=0.373D0
-      STATEV(NSTATV-20)=1.0D0 
-      
+      STATEV(NSTATV-20)=1.0D0
+
 c      IF (NOEL==1) THEN
 c          WRITE(*,*) "1"
 c          WRITE(*,*) "PAUSE"
 c          READ(*,*)
 c      END IF
-C---Parameters await fitting, stored in FIT.for      
-      INCLUDE 'FIT.for'
+C--- All tunable parameters now read from PROPS array (replaces FIT.for and POROPROPS.for)
+      SIGMA0 = PROPS(167)
+      PMUL   = PROPS(168)
+      PDYN   = PROPS(169)
+      HRHO   = PROPS(170)
+      POROSITY = NINT(PROPS(171))
+      HPRE   = PROPS(172)
 
-C---Parameters for POROSITY(2025/05/13 lbt: 引入孔隙率文件)
       IF (POROSITY.EQ.1) THEN
-         INCLUDE 'POROPROPS.for'
+         INCLUSF = PROPS(174)
+         EVALEPN = PROPS(175)
+         SEVLEPN = PROPS(176)
+         POROS0  = PROPS(177)
+         PORO_A  = PROPS(178)
+         PORO_B  = PROPS(179)
+         PORO_N  = qEXP
       END IF
 
-C---Parameters used in defect evolutions      
+C---Parameters used in defect evolutions (precipitate only)
       DO I=1,ND
-          S111(I)=S111_0
-          S100(I)=S100_0
-          SPRE(I)=1.10D-6
-          R111(I)=0.789*S111(I)
-          R100(I)=0.283*S100(I)
+          SPRE(I)=PROPS(173)
           RPRE(I)=0.283*SPRE(I)  !(2025/10/17 lbt:useless)
       END DO
 C---Parameters used in hardening matrix of different slip systems, dont modify  
@@ -3454,19 +3466,12 @@ C-----CALCULATE THE LOWER HARDENING COEF HRHOL
         END DO
         
         DO I=1,NSLPTL
-        DO J=1,NSLPTL 
+        DO J=1,NSLPTL
           TEMPNS2=0.0D0
           TEMPNS2=TEMPNS2+0.5D0*GMOD*BURGER*HRHO/HRHOL(I)*HARDM(I,J)/
      2            (DDMODGOD(J))!+DDIMDGOD(J))
-          IF (I.EQ.J) THEN
-          TEMPNS2=TEMPNS2+0.5D0*GMOD*BURGER*H111/(DSQRT(DABS(DF111(I)*
-     2            S111(I))))*S111(I)/DDF111DGOD(I)
-C          TEMPNS2=TEMPNS2+0.5D0*GMOD*BURGER*H100/(DSQRT(DABS(DF100(I)*
-C     2            S100(I))))*S100(I)/DDF100DGOD(I)
-C          TEMPNS2=TEMPNS2+0.5D0*GMOD*BURGER*HPRE/(DSQRT(DABS(DFPRE(I)*
-C     2            SPRE(I))))*SPRE(I)/DDFPREDGOD(I)
-          END IF
-          
+C         void/loop terms removed (H111=H100=0, contribute zero)
+
           IF (ISNAN(TEMPNS2)) THEN
             DHDGDG(I,J)=HGGBKUP(NOEL,I,J)
 C             write(*,*) 'HGGBKUP IS NAN!'

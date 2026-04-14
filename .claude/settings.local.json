@@ -9,7 +9,16 @@
       "Bash(Get-Item \"D:\\\\BaiduSyncdisk\\\\Al-alloy-irradiation\\\\Total_Software\\\\umat-CT\\\\Directions.for\")",
       "Bash(Select-Object Length,Name)",
       "Bash(Get-Item \"D:\\\\BaiduSyncdisk\\\\Al-alloy-irradiation\\\\Total_Software\\\\umat-POLY\\\\Directions.for\")",
-      "Bash(git add -A --ignore-errors)"
+      "Bash(git add -A --ignore-errors)",
+      "Bash(python -c \"\nwith open\\(''P_u.py'', ''rb''\\) as f:\n    data = f.read\\(\\)\n# Show bytes around line 176\nlines = data.split\\(b''\\\\n''\\)\nfor i in range\\(174, min\\(185, len\\(lines\\)\\)\\):\n    print\\(f''Line {i+1}: {repr\\(lines[i]\\)}''\\)\")",
+      "Bash(python -c \"\nimport re\ngrains = {}\nwith open\\(r''D:\\\\BaiduSyncdisk\\\\Al-alloy-irradiation\\\\Total_Software\\\\umat-POLY\\\\Directions.for'', ''r''\\) as f:\n    for line in f:\n        m = re.match\\(r''\\\\s*FGRAIN\\\\\\(\\(\\\\d+\\),\\\\s*\\(\\\\d+\\)\\\\\\)\\\\s*=\\\\s*\\([\\\\d.E+\\\\-]+\\)'', line, re.IGNORECASE\\)\n        if m:\n            comp = int\\(m.group\\(1\\)\\)\n            idx = int\\(m.group\\(2\\)\\)\n            val = float\\(m.group\\(3\\)\\)\n            if idx not in grains:\n                grains[idx] = [0.0, 0.0, 0.0]\n            grains[idx][comp-1] = val\n\nwith open\\(r''D:\\\\BaiduSyncdisk\\\\Al-alloy-irradiation\\\\Total_Software\\\\umat\\\\grain_euler_POLY.dat'', ''w''\\) as f:\n    f.write\\(''%d 0\\\\n'' % len\\(grains\\)\\)\n    for i in sorted\\(grains.keys\\(\\)\\):\n        f.write\\(''%.15f %.15f %.15f\\\\n'' % \\(grains[i][0], grains[i][1], grains[i][2]\\)\\)\nprint\\(''Done: %d grains extracted'' % len\\(grains\\)\\)\n\")",
+      "Bash(python -c \"\nwith open\\(r''D:\\\\BaiduSyncdisk\\\\Al-alloy-irradiation\\\\Total_Software\\\\umat\\\\grain_euler_CT.dat'', ''w''\\) as f:\n    f.write\\(''52048 1\\\\n''\\)\nprint\\(''grain_euler_CT.dat created''\\)\n\")",
+      "Bash(python -c \"\nwith open\\(r''D:\\\\BaiduSyncdisk\\\\Al-alloy-irradiation\\\\Total_Software\\\\umat\\\\grain_euler_CT.dat'', ''r''\\) as f:\n    print\\(''=== grain_euler_CT.dat ===''\\)\n    print\\(repr\\(f.read\\(\\)\\)\\)\n\")",
+      "Bash(python -c \"\nwith open\\(r''D:\\\\BaiduSyncdisk\\\\Al-alloy-irradiation\\\\Total_Software\\\\umat\\\\grain_euler_POLY.dat'', ''r''\\) as f:\n    lines = f.readlines\\(\\)\n    print\\(''=== grain_euler_POLY.dat ===''\\)\n    print\\(''Total lines:'', len\\(lines\\)\\)\n    print\\(''First 5 lines:''\\)\n    for l in lines[:5]:\n        print\\(l, end=''''\\)\n    print\\(''...''\\)\n    print\\(''Last 3 lines:''\\)\n    for l in lines[-3:]:\n        print\\(l, end=''''\\)\n\")",
+      "Bash(python -c \"\nimport os\nsrc = r''D:\\\\BaiduSyncdisk\\\\Al-alloy-irradiation\\\\Total_Software\\\\umat-POLY\\\\POROSITY.for''\ndst = r''D:\\\\BaiduSyncdisk\\\\Al-alloy-irradiation\\\\Total_Software\\\\umat\\\\POROSITY.for''\nprint\\(''Source size:'', os.path.getsize\\(src\\)\\)\nprint\\(''Dest   size:'', os.path.getsize\\(dst\\)\\)\nprint\\(''Match:'', os.path.getsize\\(src\\) == os.path.getsize\\(dst\\)\\)\n\")",
+      "Bash(test -f \"/mnt/d/BaiduSyncdisk/Al-alloy-irradiation/Total_Software/CHANGES.md\")",
+      "Bash(git add README.md CHANGES.md .claude/settings.local.json Calc_Al_v1.0.py calc_abaqus.py model/Job-1.inp model/Job-2.inp postprocess/J_integral_post.py umat/)",
+      "Bash(git add -u)"
     ]
   }
 }

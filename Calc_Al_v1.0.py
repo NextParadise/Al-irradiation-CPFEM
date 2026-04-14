@@ -68,7 +68,7 @@ class AbaqusLauncherApp:
         dose_str = self.dose_var.get().strip()
 
         if not dose_str:
-            messagebox.showerror("错误", "请输入辐照强度数值！")
+            self.root.after(0, lambda: messagebox.showerror("错误", "请输入辐照强度数值！"))
             return
 
         # --- 步骤2：转换参数格式 ---

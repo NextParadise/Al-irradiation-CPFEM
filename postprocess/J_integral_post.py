@@ -13,16 +13,20 @@ import matplotlib.pyplot as plt
 # --------------------------
 csv_path = "P-u.csv"
 crack_path="out.csv"
-jr_1_path = r"C:\BaiduSyncdisk\Al-alloy-irradiation\J-integral\Al-CT-J\postprocess\JR_1.csv"
-jr_2_path = r"C:\BaiduSyncdisk\Al-alloy-irradiation\J-integral\Al-CT-J\postprocess\JR_2.csv"
-jr_3_path = r"C:\BaiduSyncdisk\Al-alloy-irradiation\J-integral\Al-CT-J\postprocess\JR_3.csv"
-jr_4_path = r"C:\BaiduSyncdisk\Al-alloy-irradiation\J-integral\Al-CT-J\postprocess\JR_4.csv"
+# JR 实验数据参考路径 (相对于 postprocess 目录)
+_script_dir = os.path.dirname(os.path.abspath(__file__)) if '__file__' in dir() else os.getcwd()
+_jr_base = os.path.join(_script_dir, "..", "..", "J-integral", "Al-CT-J", "postprocess")
+jr_1_path = os.path.join(_jr_base, "JR_1.csv")
+jr_2_path = os.path.join(_jr_base, "JR_2.csv")
+jr_3_path = os.path.join(_jr_base, "JR_3.csv")
+jr_4_path = os.path.join(_jr_base, "JR_4.csv")
 
 
 # 试样几何（mm）
 W_mm = 17.0
 a0_mm = 5.95
 B_mm = 8.0
+b_mm = W_mm - a0_mm  # ligament length
 
 # 材料参数（Al5052 典型值；请替换为你的实际值）
 E_MPa = 70000.0     # MPa = N/mm^2
@@ -136,7 +140,6 @@ Up = [U_cum[i] - Ue[i] for i in range(n)]
 # J 积分
 # --------------------------
 alpha0 = a0_mm / W_mm
-b_mm = W_mm - a0_mm
 
 # E'：MPa
 E_prime = E_MPa / (1.0 - nu**2) if plane_strain else E_MPa
@@ -228,6 +231,9 @@ R_ref, J_ref = [[], [], [], []], [[], [], [], []]
 paths = [jr_1_path, jr_2_path, jr_3_path, jr_4_path]
 
 for i, path in enumerate(paths):
+    if not os.path.exists(path):
+        print("Warning: JR reference file not found, skipping: %s" % path)
+        continue
     with open(path, 'r', newline='', encoding='utf-8-sig') as f:  # 处理BOM
         reader = csv.DictReader(f)
         if reader.fieldnames:
